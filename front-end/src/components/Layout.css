@@ -81,6 +81,35 @@
   outline-offset: 2px;
 }
 
+.sidebar-loja {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4f46e5;
+  background-color: #ffffff;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.sidebar-loja:hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+}
+
+.sidebar-loja:active {
+  transform: scale(0.98);
+}
+
+.sidebar-loja:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
 .conteudo {
   flex: 1;
   min-width: 0;

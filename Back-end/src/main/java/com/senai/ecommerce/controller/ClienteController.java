@@ -34,6 +34,11 @@ public class ClienteController {
         return clienteService.buscarPorId(id);
     }
 
+    @GetMapping("/documento/{documento}")
+    public Cliente buscarPorDocumento(@PathVariable String documento) {
+        return clienteService.buscarPorDocumento(documento);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Cliente cadastrar(@RequestBody ClienteRequest request) {

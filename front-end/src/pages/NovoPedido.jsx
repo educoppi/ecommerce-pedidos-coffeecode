@@ -4,41 +4,12 @@ import Input from '../components/Input';
 import Select from '../components/Select';
 import Button from '../components/Button';
 import Mensagem from '../components/Mensagem';
+import FormaPagamento from '../components/FormaPagamento';
+import ComprovantePedido from '../components/ComprovantePedido';
 import { clientesApi, pedidosApi, produtosApi } from '../services/api';
 import { formatarMoeda } from '../utils/formatar';
+import { PAGAMENTO_INICIAL, montarPagamento } from '../utils/pagamento';
 import './paginas.css';
-
-const PAGAMENTO_INICIAL = {
-  tipo: 'PIX',
-  tipoChavePix: 'EMAIL',
-  chavePix: '',
-  codigoDeBarras: '',
-  dataDeVencimento: '',
-  numeroCartao: '',
-  bandeira: '',
-  parcelas: '1',
-  banco: '',
-  conta: '',
-  saldoDisponivel: '',
-};
-
-const hoje = () => new Date().toISOString().slice(0, 10);
-
-/* Envia ao Back-end apenas os campos da forma de pagamento escolhida. */
-function montarPagamento(p) {
-  switch (p.tipo) {
-    case 'PIX':
-      return { tipo: p.tipo, tipoChavePix: p.tipoChavePix, chavePix: p.chavePix };
-    case 'BOLETO':
-      return { tipo: p.tipo, codigoDeBarras: p.codigoDeBarras, dataDeVencimento: p.dataDeVencimento };
-    case 'CARTAO_CREDITO':
-      return { tipo: p.tipo, numeroCartao: p.numeroCartao, bandeira: p.bandeira, parcelas: Number(p.parcelas) };
-    case 'DEBITO_EM_CONTA':
-      return { tipo: p.tipo, banco: p.banco, conta: p.conta, saldoDisponivel: Number(p.saldoDisponivel) };
-    default:
-      return { tipo: p.tipo };
-  }
-}
 
 export default function NovoPedido({ onNavegar }) {
   const [clientes, setClientes] = useState([]);
@@ -67,7 +38,7 @@ export default function NovoPedido({ onNavegar }) {
 
   const total = itens.reduce((soma, item) => soma + item.produto.preco * item.quantidade, 0);
 
-  const alterarPagamento = (campo) => (e) => setPagamento((atual) => ({ ...atual, [campo]: e.target.value }));
+  const alterarPagamento = (campo, valor) => setPagamento((atual) => ({ ...atual, [campo]: valor }));
 
   const adicionarItem = () => {
     setErro('');
@@ -142,41 +113,14 @@ export default function NovoPedido({ onNavegar }) {
             <p className="pagina-subtitulo">O pagamento foi aprovado e o estoque já foi atualizado.</p>
           </div>
         </header>
-        <div className="card comprovante" style={{ maxWidth: 560 }}>
-          <Mensagem tipo="sucesso">
-            Pedido {pedidoCriado.numero} criado para {pedidoCriado.clienteNome}.
-          </Mensagem>
-          <dl>
-            <dt>Número</dt>
-            <dd>{pedidoCriado.numero}</dd>
-            <dt>Situação</dt>
-            <dd>
-              <span className="badge badge-pago">{pedidoCriado.situacao}</span>
-            </dd>
-            <dt>Itens</dt>
-            <dd>
-              {pedidoCriado.itens.map((item) => (
-                <div key={item.id}>
-                  {item.quantidade}x {item.produtoNome} — {formatarMoeda(item.subtotal)}
-                </div>
-              ))}
-            </dd>
-            <dt>Total</dt>
-            <dd>{formatarMoeda(pedidoCriado.valorTotal)}</dd>
-            <dt>Pagamento</dt>
-            <dd>{pedidoCriado.formaPagamento}</dd>
-            <dt>Comprovante</dt>
-            <dd>{pedidoCriado.comprovante}</dd>
-          </dl>
-          <div className="form-acoes" style={{ marginTop: 8 }}>
-            <Button type="button" onClick={() => setPedidoCriado(null)}>
-              Fazer outro pedido
-            </Button>
-            <button type="button" className="btn-secundario" onClick={() => onNavegar('pedidos')}>
-              Ver pedidos
-            </button>
-          </div>
-        </div>
+        <ComprovantePedido pedido={pedidoCriado}>
+          <Button type="button" onClick={() => setPedidoCriado(null)}>
+            Fazer outro pedido
+          </Button>
+          <button type="button" className="btn-secundario" onClick={() => onNavegar('pedidos')}>
+            Ver pedidos
+          </button>
+        </ComprovantePedido>
       </section>
     );
   }
@@ -294,107 +238,7 @@ export default function NovoPedido({ onNavegar }) {
 
         <div className="card form">
           <h2 className="card-titulo" style={{ margin: 0 }}>3. Pagamento</h2>
-          <Select label="Forma de pagamento" id="pagamento-tipo" value={pagamento.tipo} onChange={alterarPagamento('tipo')}>
-            <option value="PIX">PIX</option>
-            <option value="BOLETO">Boleto</option>
-            <option value="CARTAO_CREDITO">Cartão de crédito</option>
-            <option value="DEBITO_EM_CONTA">Débito em conta</option>
-          </Select>
-
-          {pagamento.tipo === 'PIX' && (
-            <>
-              <Select
-                label="Tipo de chave"
-                id="pix-tipo"
-                value={pagamento.tipoChavePix}
-                onChange={alterarPagamento('tipoChavePix')}
-              >
-                <option value="EMAIL">E-mail</option>
-                <option value="CPF">CPF</option>
-                <option value="TELEFONE">Telefone</option>
-                <option value="ALEATORIA">Chave aleatória</option>
-              </Select>
-              <Input
-                label="Chave PIX"
-                id="pix-chave"
-                value={pagamento.chavePix}
-                onChange={alterarPagamento('chavePix')}
-                required
-              />
-            </>
-          )}
-
-          {pagamento.tipo === 'BOLETO' && (
-            <>
-              <Input
-                label="Código de barras"
-                id="boleto-codigo"
-                value={pagamento.codigoDeBarras}
-                onChange={alterarPagamento('codigoDeBarras')}
-                required
-              />
-              <Input
-                label="Vencimento"
-                id="boleto-vencimento"
-                type="date"
-                min={hoje()}
-                value={pagamento.dataDeVencimento}
-                onChange={alterarPagamento('dataDeVencimento')}
-                required
-              />
-            </>
-          )}
-
-          {pagamento.tipo === 'CARTAO_CREDITO' && (
-            <>
-              <Input
-                label="Número do cartão"
-                id="cartao-numero"
-                inputMode="numeric"
-                autoComplete="off"
-                value={pagamento.numeroCartao}
-                onChange={alterarPagamento('numeroCartao')}
-                placeholder="Somente para simulação"
-                required
-              />
-              <div className="form-linha">
-                <Input
-                  label="Bandeira"
-                  id="cartao-bandeira"
-                  value={pagamento.bandeira}
-                  onChange={alterarPagamento('bandeira')}
-                  placeholder="Ex.: VISA"
-                  required
-                />
-                <Select label="Parcelas" id="cartao-parcelas" value={pagamento.parcelas} onChange={alterarPagamento('parcelas')}>
-                  {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>
-                      {n}x {total > 0 ? `de ${formatarMoeda(total / n)}` : ''}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </>
-          )}
-
-          {pagamento.tipo === 'DEBITO_EM_CONTA' && (
-            <>
-              <div className="form-linha">
-                <Input label="Banco" id="debito-banco" value={pagamento.banco} onChange={alterarPagamento('banco')} required />
-                <Input label="Conta" id="debito-conta" value={pagamento.conta} onChange={alterarPagamento('conta')} required />
-              </div>
-              <Input
-                label="Saldo disponível (R$)"
-                id="debito-saldo"
-                type="number"
-                min="0"
-                step="0.01"
-                value={pagamento.saldoDisponivel}
-                onChange={alterarPagamento('saldoDisponivel')}
-                required
-              />
-            </>
-          )}
+          <FormaPagamento pagamento={pagamento} onAlterar={alterarPagamento} total={total} />
 
           <div className="resumo-total">
             <span>Total do pedido</span>

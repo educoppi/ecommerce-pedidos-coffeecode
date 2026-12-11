@@ -86,7 +86,7 @@ cd Back-end
 .\mvnw.cmd spring-boot:run
 ```
 
-Principais endpoints: `/api/clientes`, `/api/produtos` e `/api/pedidos` (GET, POST, PUT, DELETE).
+Principais endpoints: `/api/clientes` (inclui `/api/clientes/documento/{cpf}`), `/api/produtos` e `/api/pedidos` (GET, POST, PUT, DELETE).
 
 **2. Front-end (React + Vite — porta 5173)**
 
@@ -96,7 +96,10 @@ npm install
 npm run dev
 ```
 
-Acesse http://localhost:5173 — o sistema abre direto na tela de Novo pedido.
+Acesse:
+
+- **Painel administrativo:** http://localhost:5173 — abre direto na tela de Novo pedido.
+- **Loja do cliente:** http://localhost:5173/#/loja — ou pelo botão **Abrir loja** no menu do painel.
 
 ## Roadmap do projeto (por aula)
 

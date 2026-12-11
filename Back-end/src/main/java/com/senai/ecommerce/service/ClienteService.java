@@ -28,6 +28,15 @@ public class ClienteService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente", id));
     }
 
+    /** Usado pela loja para o cliente se identificar pelo CPF/documento. */
+    public Cliente buscarPorDocumento(String documento) {
+        String limpo = documento == null ? "" : documento.trim();
+        return conexaoBanco.executar(conn -> clienteRepository.buscarPorDocumento(limpo, conn))
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Nenhum cliente encontrado com o documento informado. O que fazer: confira o CPF ou crie uma conta."
+                ));
+    }
+
     public Cliente cadastrar(ClienteRequest request) {
         Cliente cliente = montarCliente(request);
         return conexaoBanco.executar(conn -> clienteRepository.inserir(cliente, conn));

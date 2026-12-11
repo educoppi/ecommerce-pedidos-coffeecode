@@ -47,6 +47,7 @@ export const produtosApi = {
 export const clientesApi = {
   listar: () => requisitar('/clientes'),
   buscar: (id) => requisitar(`/clientes/${id}`),
+  buscarPorDocumento: (documento) => requisitar(`/clientes/documento/${encodeURIComponent(documento.trim())}`),
   criar: (cliente) => requisitar('/clientes', { method: 'POST', body: cliente }),
   atualizar: (id, cliente) => requisitar(`/clientes/${id}`, { method: 'PUT', body: cliente }),
   excluir: (id) => requisitar(`/clientes/${id}`, { method: 'DELETE' }),

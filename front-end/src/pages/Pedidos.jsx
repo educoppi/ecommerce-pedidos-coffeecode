@@ -1,9 +1,8 @@
-import { Fragment, useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import Select from '../components/Select';
 import Mensagem from '../components/Mensagem';
+import TabelaPedidos from '../components/TabelaPedidos';
 import { clientesApi, pedidosApi } from '../services/api';
-import { formatarData, formatarMoeda } from '../utils/formatar';
 import './paginas.css';
 
 export default function Pedidos() {
@@ -11,7 +10,6 @@ export default function Pedidos() {
   const [clientes, setClientes] = useState([]);
   const [clienteId, setClienteId] = useState('');
   const [carregando, setCarregando] = useState(true);
-  const [abertoId, setAbertoId] = useState(null);
   const [erro, setErro] = useState('');
 
   useEffect(() => {
@@ -31,8 +29,6 @@ export default function Pedidos() {
     setErro('');
     setClienteId(e.target.value);
   };
-
-  const alternar = (id) => setAbertoId((atual) => (atual === id ? null : id));
 
   return (
     <section>
@@ -63,91 +59,7 @@ export default function Pedidos() {
         ) : pedidos.length === 0 ? (
           <p className="vazio">Nenhum pedido encontrado.</p>
         ) : (
-          <div className="tabela-container">
-            <table className="tabela">
-              <thead>
-                <tr>
-                  <th aria-label="Expandir" />
-                  <th>Número</th>
-                  <th>Cliente</th>
-                  <th>Data</th>
-                  <th>Situação</th>
-                  <th className="num">Itens</th>
-                  <th className="num">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pedidos.map((pedido) => {
-                  const aberto = abertoId === pedido.id;
-                  return (
-                    <Fragment key={pedido.id}>
-                      <tr
-                        className="linha-clicavel"
-                        onClick={() => alternar(pedido.id)}
-                      >
-                        <td>
-                          <button
-                            type="button"
-                            className="btn-icone"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              alternar(pedido.id);
-                            }}
-                            aria-label={aberto ? `Ocultar itens de ${pedido.numero}` : `Ver itens de ${pedido.numero}`}
-                          >
-                            {aberto ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                          </button>
-                        </td>
-                        <td>
-                          <strong>{pedido.numero}</strong>
-                        </td>
-                        <td>{pedido.clienteNome}</td>
-                        <td>{formatarData(pedido.data)}</td>
-                        <td>
-                          <span className={`badge ${pedido.situacao === 'PAGO' ? 'badge-pago' : 'badge-aberto'}`}>
-                            {pedido.situacao}
-                          </span>
-                        </td>
-                        <td className="num">{pedido.itens.length}</td>
-                        <td className="num">
-                          <strong>{formatarMoeda(pedido.valorTotal)}</strong>
-                        </td>
-                      </tr>
-                      {aberto && (
-                        <tr className="detalhe">
-                          <td colSpan={7}>
-                            <table className="tabela">
-                              <thead>
-                                <tr>
-                                  <th>Produto</th>
-                                  <th className="num">Qtd.</th>
-                                  <th className="num">Preço unit.</th>
-                                  <th className="num">Subtotal</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {pedido.itens.map((item) => (
-                                  <tr key={item.id}>
-                                    <td>
-                                      {item.produtoNome}
-                                      <div className="texto-fraco">{item.produtoCodigo}</div>
-                                    </td>
-                                    <td className="num">{item.quantidade}</td>
-                                    <td className="num">{formatarMoeda(item.precoPraticado)}</td>
-                                    <td className="num">{formatarMoeda(item.subtotal)}</td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <TabelaPedidos pedidos={pedidos} />
         )}
       </div>
     </section>

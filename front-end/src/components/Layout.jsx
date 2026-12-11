@@ -1,4 +1,4 @@
-import { ClipboardList, Coffee, Package, ShoppingCart, Users } from 'lucide-react';
+import { ClipboardList, Coffee, Package, ShoppingCart, Store, Users } from 'lucide-react';
 import './Layout.css';
 
 const MENU = [
@@ -36,6 +36,11 @@ export default function Layout({ paginaAtual, onNavegar, children }) {
             </button>
           ))}
         </nav>
+
+        <a className="sidebar-loja" href="#/loja">
+          <Store size={18} />
+          Abrir loja
+        </a>
       </aside>
 
       <main className="conteudo">{children}</main>

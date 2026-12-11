@@ -10,3 +10,10 @@ export function formatarData(data) {
   const [ano, mes, dia] = data.split('-');
   return `${dia}/${mes}/${ano}`;
 }
+
+/* Data de hoje no fuso local, no formato "aaaa-mm-dd" usado pelos campos de data. */
+export function hojeISO() {
+  const agora = new Date();
+  agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
+  return agora.toISOString().slice(0, 10);
+}

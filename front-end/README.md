@@ -2,7 +2,21 @@
 
 Interface em React + Vite que consome a API REST do Back-end (Spring Boot).
 
-## Telas
+O sistema tem duas áreas:
+
+## Loja do cliente — http://localhost:5173/#/loja
+
+Aberta pelo botão **Abrir loja** no menu do painel. O cliente consegue:
+
+- **Produtos** — ver a vitrine, buscar produtos e adicioná-los ao carrinho.
+- **Carrinho** — alterar quantidades, remover itens e finalizar a compra (PIX, Boleto, Cartão ou Débito).
+- **Entrar / Criar conta** — identificar-se pelo CPF ou se cadastrar (o Back-end ainda não tem senha).
+- **Meus pedidos** — histórico das próprias compras, com os itens de cada pedido.
+- **Minha conta** — atualizar os dados, sair ou excluir a conta.
+
+O carrinho e o cliente identificado ficam salvos no navegador (localStorage).
+
+## Painel administrativo — http://localhost:5173
 
 - **Novo pedido** (tela inicial) — escolhe o cliente, adiciona produtos ao carrinho e finaliza com PIX, Boleto, Cartão de Crédito ou Débito em Conta.
 - **Pedidos** — histórico com filtro por cliente; clique em um pedido para ver os itens.
@@ -32,9 +46,11 @@ $env:BACKEND_URL="http://localhost:8081"; npm run dev
 
 ```
 src/
-├── components/   # Button, Input, Select, Mensagem, Layout (menu lateral)
-├── hooks/        # useLoginForm (da tela de Login, fora de uso por enquanto)
-├── pages/        # NovoPedido, Pedidos, Produtos, Clientes (+ Login, fora de uso)
+├── components/   # Button, Input, Select, Mensagem, Layout (menu lateral),
+│                 # FormaPagamento, TabelaPedidos, CamposCliente, ComprovantePedido
+├── hooks/        # useHash (rotas da loja) e useLoginForm (Login, fora de uso por enquanto)
+├── loja/         # Loja do cliente: Vitrine, Carrinho, MeusPedidos, MinhaConta, Identificacao
+├── pages/        # Painel: NovoPedido, Pedidos, Produtos, Clientes (+ Login, fora de uso)
 ├── services/     # api.js — todas as chamadas ao Back-end
-└── utils/        # formatação de moeda e data
+└── utils/        # formatação, dados de pagamento e de cliente
 ```

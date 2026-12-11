@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash } from 'lucide-react';
-import Input from '../components/Input';
+import CamposCliente from '../components/CamposCliente';
+import { CLIENTE_VAZIO } from '../utils/cliente';
 import Button from '../components/Button';
 import Mensagem from '../components/Mensagem';
 import { clientesApi } from '../services/api';
 import './paginas.css';
 
-const FORM_VAZIO = { nome: '', documento: '', email: '', telefone: '', endereco: '' };
-
 export default function Clientes() {
   const [clientes, setClientes] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [form, setForm] = useState(FORM_VAZIO);
+  const [form, setForm] = useState(CLIENTE_VAZIO);
   const [editandoId, setEditandoId] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
@@ -28,10 +27,10 @@ export default function Clientes() {
   /* Recarrega a lista depois de cadastrar, editar ou excluir. */
   const carregar = async () => setClientes(await clientesApi.listar());
 
-  const alterarCampo = (campo) => (e) => setForm((atual) => ({ ...atual, [campo]: e.target.value }));
+  const alterarCampo = (campo, valor) => setForm((atual) => ({ ...atual, [campo]: valor }));
 
   const limparFormulario = () => {
-    setForm(FORM_VAZIO);
+    setForm(CLIENTE_VAZIO);
     setEditandoId(null);
   };
 
@@ -103,40 +102,7 @@ export default function Clientes() {
         <div className="card">
           <h2 className="card-titulo">{editandoId ? 'Editar cliente' : 'Novo cliente'}</h2>
           <form className="form" onSubmit={salvar}>
-            <Input label="Nome" id="cliente-nome" value={form.nome} onChange={alterarCampo('nome')} required />
-            <Input
-              label="CPF / Documento"
-              id="cliente-documento"
-              value={form.documento}
-              onChange={alterarCampo('documento')}
-              placeholder="Somente números, 11 dígitos"
-              required
-            />
-            <Input
-              label="E-mail"
-              id="cliente-email"
-              type="email"
-              value={form.email}
-              onChange={alterarCampo('email')}
-              placeholder="cliente@email.com"
-              required
-            />
-            <Input
-              label="Telefone"
-              id="cliente-telefone"
-              value={form.telefone}
-              onChange={alterarCampo('telefone')}
-              placeholder="(11) 99999-9999"
-              required
-            />
-            <Input
-              label="Endereço"
-              id="cliente-endereco"
-              value={form.endereco}
-              onChange={alterarCampo('endereco')}
-              placeholder="Rua, número, cidade"
-              required
-            />
+            <CamposCliente form={form} onAlterar={alterarCampo} />
             <div className="form-acoes">
               <Button isLoading={salvando}>{editandoId ? 'Salvar alterações' : 'Cadastrar cliente'}</Button>
               {editandoId && (

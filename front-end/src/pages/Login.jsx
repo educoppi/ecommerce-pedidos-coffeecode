@@ -4,9 +4,12 @@ import Input from '../components/Input';
 import Button from '../components/Button';
 import '../pages/Login.css'
 
-export default function Login() {
+export default function Login({ onLogin }) {
+  /* O Back-end ainda não tem autenticação: o login continua simulado e só libera o sistema. */
   const handleLoginSuccess = (data) => {
-    alert(`Login bem-sucedido para: ${data.email}!`);
+    if (onLogin) {
+      onLogin(data);
+    }
   };
 
   const {

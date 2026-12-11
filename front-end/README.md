@@ -1,16 +1,40 @@
-# React + Vite
+# Front-end — CoffeeCode Gestão de Pedidos
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface em React + Vite que consome a API REST do Back-end (Spring Boot).
 
-Currently, two official plugins are available:
+## Telas
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Novo pedido** (tela inicial) — escolhe o cliente, adiciona produtos ao carrinho e finaliza com PIX, Boleto, Cartão de Crédito ou Débito em Conta.
+- **Pedidos** — histórico com filtro por cliente; clique em um pedido para ver os itens.
+- **Produtos** — cadastro, edição e desativação (exclusão lógica) de produtos.
+- **Clientes** — cadastro, edição e exclusão de clientes.
 
-## React Compiler
+## Como rodar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Suba o Back-end (porta 8080) — veja o README da raiz.
+2. Na pasta `front-end`:
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+3. Acesse http://localhost:5173
+
+O Vite encaminha as chamadas `/api` para `http://localhost:8080` (ver `vite.config.js`).
+Se o Back-end estiver em outra porta, rode com a variável `BACKEND_URL`, por exemplo:
+
+```powershell
+$env:BACKEND_URL="http://localhost:8081"; npm run dev
+```
+
+## Estrutura
+
+```
+src/
+├── components/   # Button, Input, Select, Mensagem, Layout (menu lateral)
+├── hooks/        # useLoginForm (da tela de Login, fora de uso por enquanto)
+├── pages/        # NovoPedido, Pedidos, Produtos, Clientes (+ Login, fora de uso)
+├── services/     # api.js — todas as chamadas ao Back-end
+└── utils/        # formatação de moeda e data
+```

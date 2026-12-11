@@ -28,7 +28,7 @@ export default function useLoginForm(onSuccess) {
             if (onSuccess) {
                 onSuccess({ email, rememberMe });
             }
-        } catch (err) {
+        } catch {
             setError('E-mail ou senha inválidos. Tente novamente.');
         } finally {
             setIsLoading(false);

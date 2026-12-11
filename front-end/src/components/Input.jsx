@@ -10,6 +10,7 @@ export default function Input({
   icon: Icon,
   rightElement,
   error,
+  ...props
 }) {
   return (
     <div className="input-wrapper">
@@ -31,6 +32,7 @@ export default function Input({
           className={`input-field ${Icon ? 'has-icon' : ''} ${
             rightElement ? 'has-right-element' : ''
           } ${error ? 'error' : ''}`}
+          {...props}
         />
         {rightElement && <span className="input-right-element">{rightElement}</span>}
       </div>

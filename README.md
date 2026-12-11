@@ -31,7 +31,7 @@ _(Este projeto consiste no desenvolvimento de um sistema completo de gestão de 
 - [ X ] Processamento de pagamentos (cartão, boleto, Pix)
 - [ X ] Testes automatizados (unitários e de integração)
 - [ ] Pipeline de CI/CD
-- [ ] API REST para consumo por um front-end
+- [ X ] API REST para consumo por um front-end
 
 ## Tecnologias
 
@@ -75,7 +75,28 @@ ecommerce/
 
 ## Como rodar o projeto
 
-_(Preencher a partir das próximas aulas, conforme o projeto evoluir.)_
+Pré-requisitos: Java 21+, MySQL 8 rodando em `localhost:3306` e Node.js 20+.
+
+**1. Back-end (API REST — porta 8080)**
+
+Ajuste usuário e senha do MySQL em `Back-end/src/main/resources/application.properties` (o banco `senai_ecommerce` e as tabelas são criados automaticamente). Depois:
+
+```powershell
+cd Back-end
+.\mvnw.cmd spring-boot:run
+```
+
+Principais endpoints: `/api/clientes`, `/api/produtos` e `/api/pedidos` (GET, POST, PUT, DELETE).
+
+**2. Front-end (React + Vite — porta 5173)**
+
+```powershell
+cd front-end
+npm install
+npm run dev
+```
+
+Acesse http://localhost:5173 — o sistema abre direto na tela de Novo pedido.
 
 ## Roadmap do projeto (por aula)
 
